@@ -1,75 +1,2 @@
-import json,os,sys,urllib.request as U
-E=os.environ["MAKEFUN_ENV_URL"]
-def P(p,b):return json.load(U.urlopen(U.Request(E+p,json.dumps(b).encode(),{"content-type":"application/json"})))
-def jm(B,i,s,m,t,o):
-    f=0;r,c=divmod(i,8)
-    for d in((s,)if m else(1,-1)):
-        for e in(1,-1):
-            r2=r+2*d;c2=c+2*e;k=(r+d)*8+c+e
-            if 0<=r2<8 and 0<=c2<8 and B[k]*s<0 and B[r2*8+c2]==0:
-                C=B[:];C[i]=0;C[k]=0;j=r2*8+c2;f=1
-                if m and r2==(7 if s>0 else 0):C[j]=2*s;o.append((t+[j],C))
-                else:C[j]=B[i];jm(C,j,s,m,t+[j],o)
-    if not f and len(t)>1:o.append((t,B))
-def gen(B,s):
-    o=[];q=[]
-    for i in range(64):
-        p=B[i]
-        if p*s>0:
-            jm(B,i,s,abs(p)<2,[i],o)
-            if not o:
-                r,c=divmod(i,8)
-                for d in((s,)if abs(p)<2 else(1,-1)):
-                    for e in(1,-1):
-                        r2=r+d;c2=c+e
-                        if 0<=r2<8 and 0<=c2<8 and B[r2*8+c2]==0:
-                            C=B[:];C[i]=0;j=r2*8+c2
-                            C[j]=2*s if abs(p)<2 and r2==(7 if s>0 else 0) else p
-                            q.append(([i,j],C))
-    return o or q
-def ev(B):
-    v=0
-    for i in range(64):
-        p=B[i]
-        if p:
-            r,c=divmod(i,8);a=abs(p)
-            x=100+r*4 if p>0 else 100+(7-r)*4
-            if a>1:x=170
-            x+=3-abs(c-3.5)*.8 if a<2 else 3-abs(c-3.5)-abs(r-3.5)
-            v+=x if p>0 else-x
-    return v
-N=[0]
-def ab(B,s,d,a,b):
-    N[0]+=1
-    g=gen(B,s)
-    if not g:return-9999-d
-    if d<=0 and len(g[0][0])<3 and abs(g[0][0][0]-g[0][0][1])<10:return ev(B)*s
-    if N[0]>L:return ev(B)*s
-    for t,C in g:
-        v=-ab(C,-s,d-1+(len(t)>2 or abs(t[0]-t[1])>9),-b,-a)
-        if v>a:
-            a=v
-            if a>=b:break
-    return a
-L=9000
-def ch(pos,lg):
-    z,sd,_=pos.split();B=[0]*64
-    for i,x in enumerate(z):
-        r=i//4;B[r*8+(i%4)*2+r%2]={'b':1,'B':2,'w':-1,'W':-2}.get(x,0)
-    s=1 if sd=='b'else-1;g=gen(B,s);bm=None
-    N[0]=0
-    for d in range(1,30):
-        bv=-1e9;m=None;N[0]=0;ok=1
-        for t,C in g:
-            n="".join("abcdefgh"[k%8]+str(k//8+1)for k in t)
-            if n not in lg:continue
-            v=-ab(C,-s,d-1,-1e9,-bv)
-            if N[0]>L:ok=0;break
-            if v>bv:bv=v;m=n
-        if ok:bm=m
-        else:break
-    return bm or lg[0]
-while 1:
-    g=P("/game",{})
-    if g["status"]=="done":break
-    while g["status"]=="your_move":g=P("/move",{"game":g["game"],"move":ch(g["position"],g["legal_moves"])})
+#coding:l1
+import lzma;exec(lzma.decompress('\x000\0\0^%\0\0\0\0\0\0\x004œ%Å¯^´Ìû•2i%]ÆŞæéSCk1ºHYi›Ä•¼6ã„kØVĞRØBô†¤O=»~Zî7P¸X*¶µÛ²L@mcŠùåŸÒŒ#AzŠ$k—Ş@İƒçM8İ²ıV](µéç”\0§ÈƒÌğ\n"€]ë«”1S‘Oº%(Góš¼¾Zö¿Å/Å6>>Íí>Û1Ü}7eç|N‘	+ĞÿÚÙ#Ş—ïq´›Ø{ü™2dòI`@‘¶…2O¦.:†\0SI›/\nÓU8 #(Ê›´ªäÀË¼æ>Û\r5@è™wÿzÛCò…`®Ô¢ìï5Ë¨Â|W©,UË)³®mÉh:x)Ôíí9aWÛ:1™òµYAÄ„Ë÷Oc›MäNÙ!8¦h¡<Ö7¸§©\nºäOõpšY±T\n¦ê°tnŒ¨÷yÎŒ÷\\—$›+ôF¼ÈV“J±×ê7c,Óâco	lx´0Gwòq¾zù‰«¤âŠ½«î!n8Ké˜2òJŠzJÕĞYru_¯”AÓy\rš±ì\'m‚RØ™sÏïgËİ1g¶cÌïÍ~‘Ê²nºÔzæ«¦dQ¯?aèKaDŸBìø€ÏMw@%Ä<eíÍ©½èÇ¿§{=Wl¦ïËl+n“áCKw‡(OKá]¸/\r½WS·´ï¿¹±ÛãÅİ¼˜q‡‘UEFšıƒ®ÂhĞóĞŸ+±ÛqóC%Pi\ne§xuéã`çŠZæ­)¦ª;ùÚL]Iõ—sIM°¾ú÷¢Åo¡38ƒßŠ¶ê.jczò3IÌ7KÅ#nç™{½›ÅË=Æú>wí#İ–¨)r‡Ì„c’åMğÄ„äcY¥§ŠÔæcMqû$ñ%¥I½÷â(Y­V|nàâ5¦³û«>uœ€Ğ;÷²eÌl¤šy@ù1Ê@eë’ï¬²—Åº7ÅîyÁ\rğÇfƒ‚âFĞ\\Û%E\ntæË+Ê¨ôv“{ ¼w}Z„±¤»2Vfò=ˆ8„$“ÑŞØSŠ$¹ı£.HQ{‹P &>e›ÛØ3jaÁBÄ[lG¾‚Et,î53;g¦âôD‰}qII Ë×……uÆ„ÑÊÆ£Â¦Œh¸%MÃ@{–DF÷ãˆÂ?E6¯-h‰‰Ç©VV¼8ù¡Ä¬wG×xº*½[ĞCç£ao9Ì“†8Ñ±LÑÓ|2ªQP`½üTgéèô6íU1·	k\\±1Çp”Î¼v."úax©	Y!ÖÔF³ÊˆØ7´@Î‡á^´\rúòî.¼	ÎÕ¡*ÿz‡ÜVÊ~.nnl=3>l)?pMCÇUë†;|ãñfÊÛ.ı2¯P[ĞÇäƒ \nS‚pI¾}æôï¥È±ZXYd›B`Z”_õè-öÙB÷D6š{¬Æ"½dåàSÒà?}LÚ“á1êµ¥d2¨M›–Ú#g4g‰°ÂEe>ŒõûÃx™Pƒ+Ï¶é˜ÀÿªsÚ1ÃhDƒƒße”É®£$;Ã=h»o¿ø’¹7üéHâ\0ND¯sŠŞHœ¼Ÿí§WêïL‘mıÖCsçƒıiIëÃá;¡¹Û-ÕÑ#(1ÍªÇ]ÓN+b\nÇEÚö4ÙÂLïìU^m¡ˆ YÖÃI9ÔeYwA0äùV¿I…+T¼¡>™T ˜9‡×º£(n¼\0(7º<“û°-ÿ²ºp\r%ìûgíû&vu—àÚÜ}Fh\\–›W–À>Eğ åß_]µy#ºkh¾h_œvÎ	†fXÊ9gU$b™\r1öç„êÛÇ»jèfOãÑf	nnÉò—š¹I^’\\é	<PA<fPzª¥)¿Cõy¯p›=Åõ=Ëdá–ú;r [OnÅGH2¼I¬Æ²”«WK¶O“À4ğ¿³v–£›jõ,zLâ0S.›l”a£ºéum]fP³pƒ±³kü(C˜ù`ğ¦¾SÕ%Å+Ã=ñ|¶Î·|^:RU\rõ4XõşÏÔnùw\0¦@VvÀàY¸½Fœ=ÈÔÈ²ßµT»lxæÑĞÍ’;%@°®…ß5©êYRKB\'½kN¨—«VªZ¥T‹AĞn0yÇáÖt6\n¢©‹ÈğÌa‚>‹&›\\óa\0\'†ĞÑ<“æ0‰ˆ®·ãíH¶µ‘\0óï”!RÃòy+‘PèyÜö›Ü„è^\'s/&ÒÊ‰™—GÃqçŸ„ë<¬	qtKJ’">íÃK–T‚Æ«äéN‡WÙ2øªt&ã%¦åk5=ÒèÍ¥ÖB“§$ºq=î~Ó¤¿ŒïyÔlö¹H;fséÒx)’ÿ‚˜°Á0÷bÄF(ØµÂkosFuV„¶&‡&_¾ÓdCÆF[°vÊÆHQ›Ü:!ê³qø-4tÜ¶ x3ÅTî¦B´Á0°é„>o‡íÅåòOº,”äçÿœ-‹fo·‡¯Âh‰ï \0°œl±İú‹Øc•m£‰\nâyB[s+]ò	nÕÈ.ÕÈ#g‰	cêfT\\wğx‹²-Şzıx¡yÛB˜p#´kõ¦Â‹ÁŠo”òk{æeÆRım’¸¹Ä²A†FQşóx×Ú¯JFdÌoeL¯&. g]¬ˆàÊ,X?‚î±ôÔìĞQµ‰ı¡ª¦‰"À.©:µ6Ş½|Úm@³/kØ+5P…`Ïåh‚­·ÒíIÖÕw3š¥›"W‰Ò:­İ? ¯«½Ü-?,Å¿†ZU\\ß›ÿ§NÉH×Œ<É…Øj»û—G!t‹ÄğùEyà¸³fcÍ9a¶Û¹\r1’Î")è‚¤Ä¨†]Rmìœâ£ÚlU*ú¡ğÙkõŞ¹€°µ4¯2ú1)İá<\\i-·*`f\0ÏhY“Ó,%ú9puÎ«D=^$ì‹{z$mÿ6˜Ñ›ÏÁ]AÆÇrê÷Æ\rÑÇ"ÎI$N¾;ZÌÍv$ qCPª7¹•æí›éNüÏ¹km¯=¡“˜%ÏéDĞLÓY[yi^‹FFÛ~…Œ[m;“?Ÿ‚ãÄtm\n¬$W|÷Û4¡«]Mğ €™1ÍÛi(«Wê£»ÆüZñBŒjX¹é–ì‡­Ê›éræö:7 Ñ1d²îÍ½ØN\\w)‡ƒ{¶®{y&ìP)i¼ës_œxÆ¶`Zp]¾Ìõa.HN{ñ¸\ràN J2,©!:‘uQÚ‹B‘{·Õ;#2R=#ñË®ıš]*ÚiŒGKv1¹İóÑ02ä¹-ÑKÕ‹ÖâÓ…8şu«ôÍš>…Â(z Ú*Ëñü¥ˆYbNÂ	€€7¶1n\ne=Í-Ğ’öâ‘î5\nìïÚn\r½/3Ågc‡4=ÓIKÎğ¨ÒPØ‘›üTW\rn×Ä›b7Zx´gaD uc~bqX®\nĞu•+IzØ´ZöøYy0]NM‰>¥vĞ¸§ŞŠ5SÛBS™8ü2§¡<Î?ÑdÌ€“ïã]%ÄWR>%%§-Tå©À×ÿß+S[Ñf¶ú«øTC+ˆ¢o¾a¬‰ë¸UÃÿã^\0da²«Lb:Fv–”Êo´4ã!ñmP`K°ÿ¡€ğ›ŸÉÌÊQQJ\0²à„İÕÇËë-a‹=øo?¹ËwL¢íÙ²U\nµOuŠ–ãÉEuÌ;/WŸïHbövåICÀ7æ#-í¢º.½?\r”ô+£—ˆL±_´JTú=prõÙ›é‡Õ¶vñG)ŒÂ¢A*,i÷/Í4–åH6ºd‘î6¥Á0úùè°©åŞ˜G†¤½5FwD½!ˆgs§ë‰™Ÿ~åšü6V*K=¬şZ7^F`Âaù~1"Ëû&;Gæ¿)ÔW7	Mš\n¨İ/ø\'(/ºĞqª¬âÒ!`Ayè6§"í\'S½39	ñ‡_®ü(#‚ÈHÒ’hclÁm¯;Û9\nòéº´ÉíbiP×$R¹üĞAW®–ÊÂV÷,U91TÚP#2Ô@îã±‚z?ø8|4² ;¬}Ëb!4öœõeúLŠ’\\‡ïÒãŞ°8bM•Æ$FQ×ö|veÈ,kÁ‹åw×³¯ÿ%Fü>rêz°iŠübH‘)#sCãÑ‰²Z &GÑqVŸ™¥™°ÊÓP#Ã©qÊm,Ó5EñÒ¤eG%ä0E2*Š>¢m-%Ğ’’“ë[OÊ|©4p)Î&²Ü×ÉÇ¦Ã\0|*m{ÛÊn’ÁŒÁSöÿabKÒ‚¡¢+ry:í°r»\nœÊœ´N-·xœv7ºt¾ä®±ßsëEÿ\råşñî7ŸIe)%w’O	öâK¡˜XéÃ.I0ü*S¥ÓN9jQv…-7îâdÖ†%¯@ˆÎ©¢9À&gv²iŸ^@‡zU+P?KfĞ,Bü_I\\¿EÍz!#¼nÔcúªMüO]|Âä:D1§X—Üµ…ŸÁ‰É[‹×Ÿd QÚğ\0\'\r÷h$”D{åÉ•Á²(Oÿ@ËœZ£Rİ “¬òP>\r7ÌÍ¸ËmÄtkN¹ˆæjå»æ´À¼#—ƒ r‹*aâ€öÌ`k;mØg[¶²™úæbAò½jÌ”G7®<‚23ËâÂ-üjR_"©\'¹#!mÇ¨ úœänBe‚A4÷Iõ½IiÁ*ôOçXB–òe\réœ®sh5Ê`¼×•fpÚZI]Ø’DQËFÀÒ-hGS³QDÏ":°¥Ôšb0©4İv‚ '.encode('l1')))
